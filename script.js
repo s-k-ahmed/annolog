@@ -29,6 +29,7 @@
 // - PoA IS HR/LR INTERCHANGE? (hr/lr)
 // - DELAY IN DEPARTURE
 // - DELAY IN ARRIVAL*
+// - REASON
 // - SD/LD (bus)
 // - HOPPER (bus)
 // - EMISSIONS (plane)
@@ -40,10 +41,238 @@
 // - Remove leg
 // - Stats
 
+// THINGS TO SAVE AS A VARIABLE RATHER THAN LOOKING THEM UP EVERY TIME:
+// - endpoint names
+
+// TO-DO: eventlistener to make the actual times = scheduled times by default once the date/time has been input
+
+// TO-DO: autocomplete for dropdowns (start with most recent endpoint(s), for arr point don't include dep point, then go by frequency)
+
+// TO-DO: if last leg ends in an interchange, autofill the dep-point (and have a note on the home page to the tune of "You're currently interchanging at X")
+
+// TO-DO: add default time options (dep time = now, arr time = dep time, actual times = scheduled times)
+
 const HISTORY = {};
+const STORAGE_KEY = "history";
+
+const PAGES = {
+    home: [el('home-cont'), el('counter-cont')],
+    addLegSeq: [el('transit-options-cont'), el('dep-input-cont'), el('arr-input-cont'), el('details-input-cont')]
+}
+
+const newLegFormEl = document.getElementsByTagName("form")[0];
+// const dateofDepartureEl = document.getElementById("dod");
+// const dateofArrivalEl = document.getElementById("doa");
+
+const legContainerEls = document.querySelectorAll('.leg-container');
+
+function el(id) {
+    return document.getElementById(id);
+}
+
+function els(sel) {
+    return document.querySelectorAll(sel);
+}
+
+[...els('.point-input')].forEach((x, i) => {
+    x.addEventListener("focus", () => {
+        els('.point-dropdown')[i].style.display = "block";
+    })
+    x.addEventListener("focusout", () => {
+        els('.point-dropdown')[i].style.display = "none";
+    })
+});
+
+function hideContainers() {
+    [...els('.container, .heading-container')].forEach((x) => {
+        x.style.display = "none";
+    })
+
+}
+
+function displayCont(id) {
+    el(id).style.display = 'flex';
+}
+
+function button(id, fun) {
+    el(id).addEventListener("click", fun);
+}
+
+// function buttons(sel, fun) {
+//     [...els(sel)].forEach((x) => {
+//         x.addEventListener("click", fun)
+//     })
+// }
+
+button('header-home-button', () => {
+    hideContainers();
+    PAGES.home.forEach(x => displayCont(x.id));
+});
+
+button('h1-title', () => {
+    hideContainers();
+    PAGES.home.forEach(x => displayCont(x.id));
+})
+
+button('home-new-button', () => {
+    hideContainers();
+    displayCont('transit-options-cont');
+});
+
+button('home-history-button', () => {
+    hideContainers();
+    displayCont('history-header-cont');
+    [...legContainerEls].forEach(x => x.style.display = 'flex');
+});
+
+[...els('.transit-option-button')].forEach((x) => {
+    x.addEventListener("click", () => {
+        setUpDepForm();
+        hideContainers();
+        displayCont('dep-input-cont');
+        let text = x.textContent;
+        el('transit-option').value = text;
+    });
+});
+
+[...els('.reason-option-button')].forEach((x) => {
+    x.addEventListener("click", () => {
+        unselectReasonOptions();
+        x.setAttribute("selected", "selected");
+        let text = x.textContent;
+        el('reason-option').value = text;
+    });
+});
+
+function unselectReasonOptions() {
+    [...els('.reason-option-button')].forEach((x) => {
+        if (x.getAttribute("selected") == "selected") {
+            x.removeAttribute("selected")
+        }
+    })
+}
+
+[...els('.back-button')].forEach((x) => {
+    x.addEventListener("click", () => {
+        let num = null;
+        PAGES.addLegSeq.forEach((page, i) => {
+            if (page.contains(x)) {
+                num = i;
+            }
+        })
+        hideContainers();
+        displayCont(PAGES.addLegSeq[num-1].id);
+    })
+});
+
+[...els('.next-button')].forEach((x) => {
+    x.addEventListener("click", () => {
+        let num = null;
+        PAGES.addLegSeq.forEach((page, i) => {
+            if (page.contains(x)) {
+                num = i;
+            }
+        })
+        if (num == 1) {
+            setUpArrForm();
+        }
+        if (num == 2) {
+            setUpDetailsForm();
+        }
+        hideContainers();
+        displayCont(PAGES.addLegSeq[num+1].id);
+    })
+});
+
+button('other-transit-button', () => {
+    displayCont('other-transit-input-cont');
+});
+
+button('other-reason-button', () => {
+    unselectReasonOptions();
+    displayCont('other-reason-input-cont');
+});
+
+[...els('.dropdown-option')].forEach((x) => {
+    x.addEventListener("mousedown", () => {
+        const forEl = el(x.getAttribute('for'));
+        forEl.value = x.textContent;
+        forEl.blur();
+    })
+});
+
+[...els('.addtime')].forEach((x) => {
+    x.addEventListener("click", () => {
+        let value = parseInt(x.getAttribute('value'));
+        let forEl = el(x.getAttribute('for'));
+        let forWhen = Temporal.PlainDateTime.from(forEl.value)
+        forEl.value = forWhen.add({minutes: value});
+    })
+})
+
+function setUpDepForm() {
+    let now = Temporal.Now.plainDateTimeISO().round({smallestUnit: "minute", roundingMode: "floor"});
+    el('dep-when-plan').value = now;
+    el('dep-when-real').value = now;
+}
+
+function setUpArrForm() {
+    el('arr-when-plan').value = el('dep-when-plan').value;
+    el('arr-when-real').value = el('dep-when-real').value;
+}
+
+function setUpDetailsForm() {
+    switch(el('transit-option').value) {
+        case "HR":
+            displayCont('trainnumber-cont');
+            displayCont('line-cont');
+            break;
+        case "LR":
+            displayCont('tubeline-cont');
+            displayCont('line-cont');
+            break;
+        case "Plane":
+            displayCont('emissions-cont');
+            break;
+        case "Bus":
+            displayCont('hopper-cont');
+            displayCont('line-cont');
+            break;
+        case "Tram":            
+            displayCont('line-cont');
+            break;
+    }
+}
+
+// newLegFormEl.addEventListener("submit", formHandler);
+
+function formHandler(event) {
+    event.preventDefault();
+    const dod = dateofDepartureEl.value;
+    const doa = dateofArrivalEl.value;
+    // if (checkDates(dod, doa)) {
+    //     return;
+    // }
+    const legObject = {
+        dateofDeparture: dod,
+        dateOfArrival: doa
+    }
+    addLeg(legObject);
+    newLegFormEl.reset();
+}
+
+function checkDates(date1, date2) {
+
+}
+
+function isIDUnique(id) {
+
+}
 
 function addLeg(obj) {
-    let id = Temporal.Now.plainDateTimeISO();    
+    // Split timestamp and ID (so ID is a unique identifier number with 10 digits or so, maybe even with checking for uniqueness)
+    let id = Temporal.Now.plainDateTimeISO();
+    obj.id = id;
     editLeg(id, obj);
 }
 
@@ -58,5 +287,5 @@ function removeLeg(id) {
 }
 
 function saveHistory() {
-    localStorage.setItem("history", JSON.stringify(HISTORY));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(HISTORY));
 }

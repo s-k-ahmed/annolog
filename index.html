@@ -3,32 +3,481 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+        <link rel="icon" type="image/x-icon" href="images/favicon.png">
         <title>annoLog</title>
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <h1>annoLog</h1>
+        <div class="header-container">
+            <h1 id="h1-title">anno<span class='highlight'>&#860;log</span></h1>
+            <div class="header-button" id="header-home-button"><img class="header-icon" src="images/house-svgrepo-com.svg" alt="Icon of a house"></div>
+        </div>
+
         <!-- PAGES -->
+
+        <!-- Menu: Add leg, edit leg, view/export legs, stats -->
+        <!-- Page flow: -->
+        <!-- Screen with transit options as buttons -->
+        <!-- Input departure (date/time, point, interchange?, delay) + submit -->
+        <!-- Input arrival (date/time, point, interchange?, delay) + submit -->
+        <!-- Input other (hopper, tube line, train number, emissions) + submit -->
+
+        <!-- TO-DO: Add counters? (Custom counter types, can add notes per counter) -->
+
+        <div class="container" id="home-cont">
+            <div class="button-container" id="home-options">
+                <button class="button" id="home-new-button"><img class="home-icon button-icon" src="images/add-circle-svgrepo-com.svg" alt="Icon">New leg</button>
+                <button class="button" id="home-history-button"><img class="home-icon button-icon" src="images/drawer-3-svgrepo-com.svg" alt="Icon">History</button>
+                <button class="button" id="home-stats-button"><img class="home-icon button-icon" src="images/canvas-statistic-svgrepo-com.svg" alt="Icon">Stats</button>
+                <button class="button" id="home-settings-button"><img class="home-icon button-icon" src="images/slider-v-lg-svgrepo-com.svg" alt="Icon">Settings</button>
+            </div>
+        </div>
+
+        <div class="container" id="counter-cont">
+            <div class="button-container" id="counter-grid">
+                <button class="add-counter"><img class="counter-icon button-icon" src="images/add-circle-svgrepo-com.svg" alt="Icon"></button>
+                <div class="counter">
+                    <div class="counter-count">
+                        <div class="counter-count-number">71</div>
+                    </div>
+                    <div class="counter-row counter-row-name">
+                        <div class="counter-name">pizza</div>
+                    </div>
+                    <div class="counter-row counter-row-buttons">
+                        <button class="counter-increment"><img class="counter-inc-icon" src="images/add-circle-svgrepo-com.svg" alt="Icon"></button>
+                        <button class="counter-edit"><img class="menu-icon" src="images/menu-vertical-svgrepo-com.svg" alt="Menu"></button>
+                    </div>
+                </div>
+                <div class="counter">
+                    <div class="counter-count">
+                        <div class="counter-count-number">23</div>
+                    </div>
+                    <div class="counter-row counter-row-name">
+                        <div class="counter-name">hot choc</div>
+                    </div>
+                    <div class="counter-row counter-row-buttons">
+                        <button class="counter-increment"><img class="counter-inc-icon" src="images/add-circle-svgrepo-com.svg" alt="Icon"></button>
+                        <button class="counter-edit"><img class="menu-icon" src="images/menu-vertical-svgrepo-com.svg" alt="Menu"></button>
+                    </div>
+                </div>
+                <div class="counter">
+                    <div class="counter-count">
+                        <div class="counter-count-number">101</div>
+                    </div>
+                    <div class="counter-row counter-row-name">
+                        <div class="counter-name">something else</div>
+                    </div>
+                    <div class="counter-row counter-row-buttons">
+                        <button class="counter-increment"><img class="counter-inc-icon" src="images/add-circle-svgrepo-com.svg" alt="Icon"></button>
+                        <button class="counter-edit"><img class="menu-icon" src="images/menu-vertical-svgrepo-com.svg" alt="Menu"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" id="counter-history-cont">
+            <h2>History for pizza counter</h2>
+            <div class="counter-past-container">
+                <div class="counter-past-row">
+                    <input type="datetime-local" id="counter-new-datetime" value="2026-12-08T19:02"/>
+                    <button class="counter-past-button counter-past-edit">Update</button>
+                    <button class="counter-past-button counter-past-delete">Delete</button>
+                </div>
+                <div class="counter-past-row">
+                    <input type="datetime-local" id="counter-new-datetime" value="2026-12-07T12:23"/>
+                    <button class="counter-past-button counter-past-edit">Update</button>
+                    <button class="counter-past-button counter-past-delete">Delete</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Log a leg -->
 
-        <form>
-            <fieldset>
-                <legend>Enter the details of this leg of your trip</legend>
+        <div class="container" id="transit-options-cont">
+            <h2>What mode of transit do you want to log?</h2>  
+            <div class="button-container" id="transit-options">
+                <button class="button transit-option-button" value="hr" id="hr-button"><img class="transit-icon button-icon" src="images/train-sign-rail-tram-metro-tube-svgrepo-com.svg" alt="Icon of a train">HR</button>
+                <button class="button transit-option-button" value="lr" id="lr-button"><img class="transit-icon button-icon" src="images/train-tunnel-travel-tube-metro-svgrepo-com.svg">LR</button>
+                <button class="button transit-option-button" value="bus" id="bus-button"><img class="transit-icon button-icon" src="images/public-transport-bus-svgrepo-com.svg">Bus</button>
+                <button class="button transit-option-button" value="tram" id="tram-button"><img class="transit-icon button-icon" src="images/tram-svgrepo-com.svg">Tram</button>
+                <button class="button transit-option-button" value="ferry" id="ferry-button"><img class="transit-icon button-icon" src="images/ship-sea-cruise-navigation-svgrepo-com.svg">Ferry</button>
+                <button class="button transit-option-button" value="plane" id="plane-button"><img class="transit-icon button-icon" src="images/airplane-air-plane-fly-flying-svgrepo-com.svg">Plane</button>
+                <button class="button" value="other" id="other-transit-button">Other</div>
+                <div id="other-transit-input-cont">
+                    <input type="text" id="transit-option"/>
+                    <button class="click-button next-button" type="button" id="transit-options-next">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" id="dep-input-cont">
+            <form>
+                <h2>Enter the departure details</h2>          
+                <div>
+                    <label for="dep-point">Point of departure*</label>
+                    <div class="dropsearch">
+                        <input type="text" class="point-input" id="dep-point" placeholder="Station/stop name"/>
+                        <div class="dropdown point-dropdown" id="dep-point-dropdown">
+                            <div class="dropdown-option" for="dep-point">Leiden Lammenschans</div>
+                            <div class="dropdown-option" for="dep-point">Leiden Centraal</div>
+                            <div class="dropdown-option" for="dep-point">Amsterdam Centraal</div>
+                        </div>
+                    </div>
+                </div>
                 <p>
-                    <label for="dod">Date of departure (scheduled)</label>
-                    <input type="date" id="dod" required />
+                    <label for="dep-when-plan">Date/time of departure (scheduled)*</label>
+                    <input type="datetime-local" id="dep-when-plan" required />
                 </p>
                 <p>
-                    <label for="doa">Date of arrival (scheduled)</label>
-                    <input type="date" id="doa" required />
+                    <label for="dep-when-real">Date/time of departure (actual)</label>
+                    <input type="datetime-local" id="dep-when-real" required />
                 </p>
-            </fieldset>
-            <p>
-                <button type="submit">Add leg</button>
-            </p>
-        </form>
+                <p>
+                    <label for="dep-change">Did you just change from another train/bus?</label>
+                    <input type="checkbox" id="dep-change" />
+                </p>
+                <p class="back-submit-cont">
+                    <button class="click-button back-button" type="button" id="dep-back">Back</button>
+                    <button class="click-button next-button" type="button" id="dep-next">Next</button>
+                </p>
+            </form>
+        </div>
+
+        
+        <div class="container" id="arr-input-cont">
+            <form>
+                <h2>Enter the arrival details</h2>  
+                <div>
+                    <label for="arr-point">Point of arrival*</label>
+                    <div class="dropsearch">
+                        <input type="text" class="point-input" id="arr-point" placeholder="Station/stop name"/>
+                        <div class="dropdown point-dropdown" id="arr-point-dropdown">
+                            <div class="dropdown-option" for="arr-point">Leiden Lammenschans</div>
+                            <div class="dropdown-option" for="arr-point">Leiden Centraal</div>
+                            <div class="dropdown-option" for="arr-point">Amsterdam Centraal</div>
+                        </div>
+                    </div>
+                </div>
+                <p>
+                    <label for="arr-when-plan">Date/time of arrival (scheduled)*</label>
+                    <input type="datetime-local" id="arr-when-plan" required />
+                </p>
+                <p>
+                    <button class="click-button addtime" type="button" for="arr-when-plan" value="1">+1'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-plan" value="5">+5'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-plan" value="10">+10'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-plan" value="30">+30'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-plan" value="60">+1h</button>
+                </p>
+                <p>
+                    <label for="arr-when-real">Date/time of arrival (actual)</label>
+                    <input type="datetime-local" id="arr-when-real" required />
+                </p>
+                <p>
+                    <button class="click-button addtime" type="button" for="arr-when-real" value="1">+1'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-real" value="5">+5'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-real" value="10">+10'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-real" value="30">+30'</button>
+                    <button class="click-button addtime" type="button" for="arr-when-real" value="60">+1h</button>
+                </p>
+                <p>
+                    <label for="arr-change">Are you about to change to another train/bus?</label>
+                    <input type="checkbox" id="arr-change" />
+                </p>
+                <p class="back-submit-cont">
+                    <button class="click-button back-button" type="button" id="arr-back">Back</button>
+                    <button class="click-button next-button" type="button" id="arr-next">Next</button>
+                </p>
+            </form>
+        </div>
+
+        <div class="container" id="details-input-cont">
+            <h2>Additional info</h2>
+            <form>
+                <div class="button-container" id="reason-options">
+                    <button class="button reason-option-button" value="commute" type="button"><img class="reason-icon button-icon" src="images/work-alt-svgrepo-com.svg" alt="Icon of a suitcase">Commute</button>
+                    <button class="button reason-option-button" value="leisure" type="button"><img class="reason-icon button-icon" src="images/icecream-svgrepo-com.svg" alt="Icon of an ice cream">Leisure</button>
+                    <button class="button reason-option-button" value="travel" type="button"><img class="reason-icon button-icon" src="images/beach-svgrepo-com.svg" alt="Icon of a beach umbrella">Travel</button>
+                    <button class="button" type="button" id="other-reason-button">Other</button>
+                    <div id="other-reason-input-cont">
+                        <input type="text" id="reason-option"/>
+                    </div>
+                </div>
+                <div id="cancelled-cont">
+                    <label for="cancelled">Cancelled?</label>
+                    <input type="checkbox" id="cancelled" />
+                </div>
+                <div id="hopper-cont" style="display:none">
+                    <label for="hopper">Hopper?</label>
+                    <input type="checkbox" id="hopper" />
+                </div>
+                <div class="textlabel-cont" id="line-cont" style="display:none">
+                    <label for="line">Line</label>
+                    <input type="text" id="line"/>
+                </div>
+                <div class="textlabel-cont" id="tubeline-cont" style="display:none">
+                    <label for="tubeline">Tube line</label>
+                    <select id="tubeline">
+                        <option value="">--</option>
+                        <option value="Victoria">Victoria</option>
+                        <option value="Northern">Northern</option>
+                        <option value="District">District</option>
+                        <option value="Central">Central</option>
+                        <option value="Elizabeth">Elizabeth</option>
+                    </select>
+                </div>
+                <div class="textlabel-cont" id="trainnumber-cont" style="display:none">
+                    <label for="trainnumber">Train number/code</label>
+                    <input type="text" id="trainnumber" class="short-text-inp" />
+                </div>
+                <div class="textlabel-cont" id="emissions-cont" style="display:none">
+                    <label for="emissions"><a href="https://icec.icao.int/" target="_blank">Flight emissions (kg)</a></label>
+                    <input type="number" id="emissions" class="short-text-inp" />
+                </div>
+                <p class="back-submit-cont">
+                    <button class="click-button back-button" type="button" id="details-back">Back</button>
+                    <button class="click-button submit-button" id="submit" type="submit">Submit</button>
+                </p>
+            </form>
+        </div>
+
+        <!-- View logs -->
+
+        <!-- <div class="container">
+            <h2>Past legs</h2>
+            <table>
+                <tr>
+                    <td>2026-10-27</td>
+                    <td>HR</td>
+                    <td>09:27</td>
+                    <td>Leiden Centraal*</td>
+                    <td>11:15</td>
+                    <td>Eindhoven Centraal</td>
+                    <td>Edit</td>
+                </tr>
+                <tr>
+                    <td>2026-10-27</td>
+                    <td>HR</td>
+                    <td>09:27</td>
+                    <td>Leiden Lammenschans</td>
+                    <td>11:15</td>
+                    <td>'s-Hertogenbosch</td>
+                    <td>Edit</td>
+                </tr>
+            </table>
+        </div> -->
+
+        <div class="heading-container" id="history-header-cont">
+            <h2>Past legs</h2>
+        </div>
+        <div class="container leg-container">
+            <div class="leg-preview-new">
+                <div class="leg-head-row leg-row">
+                    <div>2026-10-27</div>
+                    <div>HR train</div>
+                </div>
+                <div class="leg-dep-row leg-row">
+                    <div class="leg-time">09:27</div>
+                    <div class="leg-point change">Leiden Centraal</div>
+                </div>
+                <div class="leg-arr-row leg-row">
+                    <div class="leg-time">11:15</div>
+                    <div class="leg-point">Eindhoven Centraal</div>
+                </div>
+                <button class="leg-edit-new">
+                    <img class="menu-icon" src="images/menu-vertical-svgrepo-com.svg" alt="Menu">
+                    <div class="dropdown menu-dropdown">
+                        <div class="dropdown-option">Edit</div>
+                        <div class="dropdown-option">Copy</div>
+                        <div class="dropdown-option">Remove</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+        <div class="container leg-container">
+            <div class="leg-preview-new">
+                <div class="leg-head-row leg-row">
+                    <div>2026-10-27</div>
+                    <div>Plane</div>
+                </div>
+                <div class="leg-dep-row leg-row">
+                    <div class="leg-time">09:27</div>
+                    <div class="leg-point">Leiden Lammenschans</div>
+                </div>
+                <div class="leg-arr-row leg-row">
+                    <div class="leg-time">11:15</div>
+                    <div class="leg-point change">Leiden Centraal</div>
+                </div>
+                <button class="leg-edit-new">
+                    <img class="menu-icon" src="images/menu-vertical-svgrepo-com.svg" alt="Menu">
+                </button>
+            </div>
+        </div>
+        <div class="container leg-container">
+            <div class="leg-preview-new">
+                <div class="leg-head-row leg-row">
+                    <div>2026-10-27</div>
+                    <div>HR train</div>
+                </div>
+                <div class="leg-dep-row leg-row">
+                    <div class="leg-time">09:27</div>
+                    <div class="leg-point">Leiden Lammenschans</div>
+                </div>
+                <div class="leg-change-row leg-row">
+                    <div class="leg-time leg-change-time">09:30</div>
+                    <div class="leg-point change">Leiden Centraal</div>
+                </div>
+                <div class="leg-change-row leg-row">
+                    <div class="leg-time leg-change-time">09:40</div>
+                    <div class="leg-point change">Leiden Centraal</div>
+                </div>
+                <div class="leg-arr-row leg-row">
+                    <div class="leg-time">11:15</div>
+                    <div class="leg-point">'s-Hertogenbosch</div>
+                </div>
+                <button class="leg-edit-new">
+                    <img class="menu-icon" src="images/menu-vertical-svgrepo-com.svg" alt="Menu">
+                </button>
+            </div>
+        </div>
+
+        <!-- <div class="container">
+            <h2>Past legs</h2>
+            <div class="leg-preview">
+                <div class="leg-date">
+                    2026-10-27
+                </div>
+                <div class="leg-mode">
+                    🚂
+                </div>
+                <div class="leg-dep">
+                    <div class="leg-dep-time">
+                        09:27
+                    </div>
+                    <div class="leg-dep-point">
+                        Leiden Centraal *
+                    </div>
+                </div>
+                <div class="leg-arr">
+                    <div class="leg-arr-time">
+                        11:15
+                    </div>
+                    <div class="leg-arr-point">
+                        Eindhoven Centraal
+                    </div>
+                </div>
+                <div class="leg-edit">
+                    ✏️
+                </div>
+            </div>
+            <div class="leg-preview">
+                <div class="leg-date">
+                    2026-10-27
+                </div>
+                <div class="leg-mode">
+                    ⛴
+                </div>
+                <div class="leg-dep">
+                    <div class="leg-dep-time">
+                        09:27
+                    </div>
+                    <div class="leg-dep-point">
+                        Leiden Centraal *
+                    </div>
+                </div>
+                <div class="leg-arr">
+                    <div class="leg-arr-time">
+                        11:15
+                    </div>
+                    <div class="leg-arr-point">
+                        Eindhoven Centraal
+                    </div>
+                </div>
+                <div class="leg-edit">
+                    ✏️
+                </div>
+            </div>
+            <div class="leg-preview">
+                <div class="leg-date">
+                    2026-10-27
+                </div>
+                <div class="leg-mode">
+                    ✈️
+                </div>
+                <div class="leg-dep">
+                    <div class="leg-dep-time">
+                        09:27
+                    </div>
+                    <div class="leg-dep-point">
+                        Leiden Lammenschans
+                    </div>
+                </div>
+                <div class="leg-arr">
+                    <div class="leg-arr-time">
+                        11:15
+                    </div>
+                    <div class="leg-arr-point">
+                        's-Hertogenbosch
+                    </div>
+                </div>
+                <div class="leg-edit">
+                    ✏️
+                </div>
+            </div>
+        </div> -->
 
         <!-- Stats -->
+
+        <div class="container">
+            <h2>Stats for 2026</h2>
+            <div class="stat-row">
+                <div class="stat-number">625</div>
+                <div class="stat-label">trains</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">136</div>
+                <div class="stat-label">buses</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">34</div>
+                <div class="stat-label">trams</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">30</div>
+                <div class="stat-label">ferries</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">2</div>
+                <div class="stat-label">planes</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">99</div>
+                <div class="stat-label">distinct stations</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">4</div>
+                <div class="stat-label">airports</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">33</div>
+                <div class="stat-label">bus stops</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">4</div>
+                <div class="stat-label">ferry ports</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-number">251</div>
+                <div class="stat-label">kg CO2e from flights</div>
+            </div>
+            
+            <div class="leg-edit-new">
+                <img class="menu-icon" src="images/menu-vertical-svgrepo-com.svg" alt="Menu">
+            </div>
+        </div>
 
         <section id="stats">
             <!-- <h2>Statistics</h2>
