@@ -52,8 +52,8 @@
 
 // TO-DO: add default time options (dep time = now, arr time = dep time, actual times = scheduled times)
 
-const HISTORY = {};
 const STORAGE_KEY = "history";
+const HISTORY = localStorage.getItem(STORAGE_KEY) ? JSON.parse(localStorage.getItem(STORAGE_KEY)) : {};
 
 const PAGES = {
     home: [el('home-cont'), el('counter-cont')],
@@ -104,15 +104,16 @@ function button(id, fun) {
 //     })
 // }
 
-button('header-home-button', () => {
-    hideContainers();
-    PAGES.home.forEach(x => displayCont(x.id));
-});
+button('header-home-button', goHome);
+button('h1-title', goHome)
 
-button('h1-title', () => {
+function goHome() {
     hideContainers();
     PAGES.home.forEach(x => displayCont(x.id));
-})
+    [...els('form')].forEach((x) => {
+        x.reset();
+    });
+}
 
 button('home-new-button', () => {
     hideContainers();
@@ -167,6 +168,7 @@ function unselectReasonOptions() {
 
 [...els('.next-button')].forEach((x) => {
     x.addEventListener("click", () => {
+        // TO-DO: add error handling
         let num = null;
         PAGES.addLegSeq.forEach((page, i) => {
             if (page.contains(x)) {
@@ -210,6 +212,8 @@ button('other-reason-button', () => {
     })
 })
 
+button('leg-submit-button', formHandler);
+
 function setUpDepForm() {
     let now = Temporal.Now.plainDateTimeISO().round({smallestUnit: "minute", roundingMode: "floor"});
     el('dep-when-plan').value = now;
@@ -244,21 +248,29 @@ function setUpDetailsForm() {
     }
 }
 
-// newLegFormEl.addEventListener("submit", formHandler);
 
-function formHandler(event) {
-    event.preventDefault();
-    const dod = dateofDepartureEl.value;
-    const doa = dateofArrivalEl.value;
-    // if (checkDates(dod, doa)) {
-    //     return;
-    // }
+function formHandler() {
     const legObject = {
-        dateofDeparture: dod,
-        dateOfArrival: doa
+        transitType: el('transit-option').value,
+        depPoint: el('dep-point').value,
+        depWhenPlan: el('dep-when-plan').value,
+        depWhenReal: el('dep-when-real').value,
+        depIsInterchange: el('dep-change').checked,
+        arrPoint: el('arr-point').value,
+        arrWhenPlan: el('arr-when-plan').value,
+        arrWhenReal: el('arr-when-real').value,
+        arrIsInterchange: el('arr-change').checked,
+        reason: el('reason-option').value,
+        isCancelled: el('cancelled').checked,
+        isHopper: el('hopper').checked,
+        line: el('line').value,
+        tubeline: el('tubeline').value,
+        trainNumber: el('trainnumber').value,
+        emissions: el('emissions').value,
     }
-    addLeg(legObject);
-    newLegFormEl.reset();
+    addNewLeg(legObject);
+    goHome();
+    // window.location.reload();
 }
 
 function checkDates(date1, date2) {
@@ -269,10 +281,11 @@ function isIDUnique(id) {
 
 }
 
-function addLeg(obj) {
-    // Split timestamp and ID (so ID is a unique identifier number with 10 digits or so, maybe even with checking for uniqueness)
-    let id = Temporal.Now.plainDateTimeISO();
+function addNewLeg(obj) {
+    let id = crypto.randomUUID();
+    let timestamp = Temporal.Now.plainDateTimeISO();
     obj.id = id;
+    obj.timestamp = timestamp;
     editLeg(id, obj);
 }
 

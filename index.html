@@ -97,20 +97,22 @@
         <!-- Log a leg -->
 
         <div class="container" id="transit-options-cont">
-            <h2>What mode of transit do you want to log?</h2>  
-            <div class="button-container" id="transit-options">
-                <button class="button transit-option-button" value="hr" id="hr-button"><img class="transit-icon button-icon" src="images/train-sign-rail-tram-metro-tube-svgrepo-com.svg" alt="Icon of a train">HR</button>
-                <button class="button transit-option-button" value="lr" id="lr-button"><img class="transit-icon button-icon" src="images/train-tunnel-travel-tube-metro-svgrepo-com.svg">LR</button>
-                <button class="button transit-option-button" value="bus" id="bus-button"><img class="transit-icon button-icon" src="images/public-transport-bus-svgrepo-com.svg">Bus</button>
-                <button class="button transit-option-button" value="tram" id="tram-button"><img class="transit-icon button-icon" src="images/tram-svgrepo-com.svg">Tram</button>
-                <button class="button transit-option-button" value="ferry" id="ferry-button"><img class="transit-icon button-icon" src="images/ship-sea-cruise-navigation-svgrepo-com.svg">Ferry</button>
-                <button class="button transit-option-button" value="plane" id="plane-button"><img class="transit-icon button-icon" src="images/airplane-air-plane-fly-flying-svgrepo-com.svg">Plane</button>
-                <button class="button" value="other" id="other-transit-button">Other</div>
-                <div id="other-transit-input-cont">
-                    <input type="text" id="transit-option"/>
-                    <button class="click-button next-button" type="button" id="transit-options-next">Next</button>
+            <form>
+                <h2>What mode of transit do you want to log?</h2>  
+                <div class="button-container" id="transit-options">
+                    <button type="button" class="button transit-option-button" value="hr" id="hr-button"><img class="transit-icon button-icon" src="images/train-sign-rail-tram-metro-tube-svgrepo-com.svg" alt="Icon of a train">HR</button>
+                    <button type="button" class="button transit-option-button" value="lr" id="lr-button"><img class="transit-icon button-icon" src="images/train-tunnel-travel-tube-metro-svgrepo-com.svg">LR</button>
+                    <button type="button" class="button transit-option-button" value="bus" id="bus-button"><img class="transit-icon button-icon" src="images/public-transport-bus-svgrepo-com.svg">Bus</button>
+                    <button type="button" class="button transit-option-button" value="tram" id="tram-button"><img class="transit-icon button-icon" src="images/tram-svgrepo-com.svg">Tram</button>
+                    <button type="button" class="button transit-option-button" value="ferry" id="ferry-button"><img class="transit-icon button-icon" src="images/ship-sea-cruise-navigation-svgrepo-com.svg">Ferry</button>
+                    <button type="button" class="button transit-option-button" value="plane" id="plane-button"><img class="transit-icon button-icon" src="images/airplane-air-plane-fly-flying-svgrepo-com.svg">Plane</button>
+                    <button type="button" class="button" value="other" id="other-transit-button">Other</div>
+                    <div id="other-transit-input-cont">
+                        <input type="text" id="transit-option"/>
+                        <button class="click-button next-button" type="button" id="transit-options-next">Next</button>
+                    </div>
                 </div>
-            </div>
+            </form>
         </div>
 
         <div class="container" id="dep-input-cont">
@@ -206,19 +208,19 @@
                         <input type="text" id="reason-option"/>
                     </div>
                 </div>
-                <div id="cancelled-cont">
+                <div class="details-subcont" id="cancelled-cont">
                     <label for="cancelled">Cancelled?</label>
                     <input type="checkbox" id="cancelled" />
                 </div>
-                <div id="hopper-cont" style="display:none">
+                <div class="details-subcont" id="hopper-cont" style="display:none">
                     <label for="hopper">Hopper?</label>
                     <input type="checkbox" id="hopper" />
                 </div>
-                <div class="textlabel-cont" id="line-cont" style="display:none">
-                    <label for="line">Line</label>
-                    <input type="text" id="line"/>
+                <div class="details-subcont textlabel-cont" id="line-cont" style="display:none">
+                    <label for="line">Line:</label>
+                    <input type="text" class="mid-text-inp" id="line"/>
                 </div>
-                <div class="textlabel-cont" id="tubeline-cont" style="display:none">
+                <div class="details-subcont textlabel-cont" id="tubeline-cont" style="display:none">
                     <label for="tubeline">Tube line</label>
                     <select id="tubeline">
                         <option value="">--</option>
@@ -229,17 +231,17 @@
                         <option value="Elizabeth">Elizabeth</option>
                     </select>
                 </div>
-                <div class="textlabel-cont" id="trainnumber-cont" style="display:none">
+                <div class="details-subcont textlabel-cont" id="trainnumber-cont" style="display:none">
                     <label for="trainnumber">Train number/code</label>
                     <input type="text" id="trainnumber" class="short-text-inp" />
                 </div>
-                <div class="textlabel-cont" id="emissions-cont" style="display:none">
+                <div class="details-subcont textlabel-cont" id="emissions-cont" style="display:none">
                     <label for="emissions"><a href="https://icec.icao.int/" target="_blank">Flight emissions (kg)</a></label>
                     <input type="number" id="emissions" class="short-text-inp" />
                 </div>
                 <p class="back-submit-cont">
                     <button class="click-button back-button" type="button" id="details-back">Back</button>
-                    <button class="click-button submit-button" id="submit" type="submit">Submit</button>
+                    <button class="click-button submit-button" type="button" id="leg-submit-button">Save</button>
                 </p>
             </form>
         </div>

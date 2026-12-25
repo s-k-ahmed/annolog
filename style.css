@@ -279,6 +279,11 @@ input {
     font-size: larger;
 }
 
+.mid-text-inp {
+    min-width: 240px;
+    width: 40%;
+}
+
 .back-submit-cont {
     display: flex;
     justify-content: space-evenly;
@@ -386,4 +391,8 @@ text-align: center;
 
 .textlabel-cont {
     flex-direction: column;
+}
+
+.details-subcont {
+    margin: 10px 0px;
 }
