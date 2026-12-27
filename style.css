@@ -1,12 +1,12 @@
 :root {
     --light-theme-colour: aliceblue;
     --dark-theme-colour: midnightblue;
-    --accent-theme-colour-1: mediumslateblue;
-    --accent-theme-colour-2: #EE7C68;
-    --accent-theme-colour-3: #68EE7C;
-    --accent-hover-1: darkslateblue;
-    --accent-hover-2: #8B473D;
-    --accent-hover-3: #3D8B47;
+    --accent-theme-colour-1: #C33CA6;
+    --accent-theme-colour-2: #3CA6C3;
+    --accent-theme-colour-3: #A6C33C;
+    --accent-hover-1: #7D266A;
+    --accent-hover-2: #266A7D;
+    --accent-hover-3: #6A7D26;
     --font: "Cabin";
 }
 
