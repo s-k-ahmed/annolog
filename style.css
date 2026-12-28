@@ -25,6 +25,14 @@ h1 {
     margin: 0px;
 }
 
+hr {
+    border: none;
+    border-top: 1px solid var(--dark-theme-colour);
+    color: var(--dark-theme-colour);
+    overflow: visible;
+    width: 100%;
+}
+
 .header-container {
     display: flex;
     align-items: baseline;
@@ -137,7 +145,7 @@ h1 {
 }
 
 .menu-dropdown {
-    display: block;
+    display: none;
     background-color: var(--accent-theme-colour-3);
     width: 80px;
     left: -50px;
@@ -167,19 +175,12 @@ input {
     font-family: var(--font);
 }
 
-.leg-preview, .stat-row {
+.stat-row {
     display: flex;
     flex-direction: row;
     margin: 10px 0px;
     width: 100%;
     max-width: 900px;
-}
-
-.leg-preview > * {
-    margin: 0px 5px;
-    /* font-size: small; */
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .leg-date {
@@ -206,8 +207,10 @@ input {
     text-overflow: ellipsis;
 }
 
-.leg-edit {
-    width: calc(10% - 5px);
+.leg-type, .leg-duration {
+    margin-right: 10px;
+    font-size: small;
+    font-style: italic;
 }
 
 .stat-number {
@@ -223,7 +226,7 @@ input {
     align-self: center;
 }
 
-.leg-preview-new {
+.leg-preview {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -247,15 +250,22 @@ input {
     max-width: 200px;
     margin-right: 10px;
 }
-
-.leg-edit-new {
+.leg-edit {
     position: absolute;
     background-color: var(--light-theme-colour);
     border: none;
     right: 15px;
     font-family: var(--font);
     font-weight: lighter;
+    height: 30px;
+    width: 30px;
 }
+
+.leg-edit:hover {
+    background-color: var(--accent-theme-colour-2);
+    border-radius: 10px;
+}
+
 .leg-point {
     font-weight: normal;
 }
@@ -263,14 +273,6 @@ input {
 .change, .leg-change-time {
     color: var(--accent-theme-colour-1);
     font-weight: lighter;
-}
-
-@media (max-width: 768px) {
-
-    .leg-preview > * {
-        font-size: small;
-    }
-    
 }
 
 .short-text-inp {

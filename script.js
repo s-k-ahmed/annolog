@@ -84,10 +84,7 @@ function els(sel) {
 });
 
 function hideContainers() {
-    [...els('.container, .heading-container')].forEach((x) => {
-        x.style.display = "none";
-    })
-
+    [...els('.container, .heading-container')].forEach((x) => x.style.display = "none");
 }
 
 function displayCont(id) {
@@ -110,9 +107,7 @@ button('h1-title', goHome)
 function goHome() {
     hideContainers();
     PAGES.home.forEach(x => displayCont(x.id));
-    [...els('form')].forEach((x) => {
-        x.reset();
-    });
+    [...els('form')].forEach((x) => x.reset());
 }
 
 button('home-new-button', () => {
@@ -122,6 +117,7 @@ button('home-new-button', () => {
 
 button('home-history-button', () => {
     hideContainers();
+    createHistory();
     displayCont('history-header-cont');
     [...legContainerEls].forEach(x => x.style.display = 'flex');
 });
@@ -157,9 +153,7 @@ function unselectReasonOptions() {
     x.addEventListener("click", () => {
         let num = null;
         PAGES.addLegSeq.forEach((page, i) => {
-            if (page.contains(x)) {
-                num = i;
-            }
+            if (page.contains(x)) num = i;
         })
         hideContainers();
         displayCont(PAGES.addLegSeq[num-1].id);
@@ -171,16 +165,10 @@ function unselectReasonOptions() {
         // TO-DO: add error handling
         let num = null;
         PAGES.addLegSeq.forEach((page, i) => {
-            if (page.contains(x)) {
-                num = i;
-            }
+            if (page.contains(x)) num = i;
         })
-        if (num == 1) {
-            setUpArrForm();
-        }
-        if (num == 2) {
-            setUpDetailsForm();
-        }
+        if (num == 1) setUpArrForm();
+        if (num == 2) setUpDetailsForm();
         hideContainers();
         displayCont(PAGES.addLegSeq[num+1].id);
     })
@@ -279,6 +267,138 @@ function checkDates(date1, date2) {
 
 function isIDUnique(id) {
 
+}
+
+function newDiv(...classes) {
+    const newDiv = document.createElement("div");
+    classes.forEach(x => newDiv.classList.add(x));
+    return newDiv;
+}
+
+function newLegEditButton(id) {
+    const newButton = document.createElement("button");
+    newButton.classList.add("leg-edit");
+    const buttonImg = document.createElement("img");
+    buttonImg.classList.add("menu-icon");
+    buttonImg.setAttribute("src", "images/menu-vertical-svgrepo-com.svg");
+    buttonImg.setAttribute("alt", "Menu");
+
+    const dropdownMenu = newDiv("dropdown", "menu-dropdown");
+    const editOption = newDiv("dropdown-option");
+    const copyOption = newDiv("dropdown-option");
+    const removeOption = newDiv("dropdown-option");
+
+    newButton.setAttribute("for", id);
+    dropdownMenu.setAttribute("for", id);
+    editOption.setAttribute("for", id);
+    copyOption.setAttribute("for", id);
+    removeOption.setAttribute("for", id);
+
+    editOption.innerText = "Edit";
+    copyOption.innerText = "Copy";
+    removeOption.innerText = "Remove";
+
+    dropdownMenu.appendChild(editOption);
+    dropdownMenu.appendChild(copyOption);
+    dropdownMenu.appendChild(removeOption);
+
+    newButton.appendChild(buttonImg);
+    newButton.appendChild(dropdownMenu);
+
+    newButton.addEventListener("click", () => {
+        let id = newButton.getAttribute("for");
+        let menu = document.querySelector(`.menu-dropdown[for="${id}"]`);
+        menu.style.display = (menu.style.display == "block") ? "none" : "block";
+    });
+
+    return newButton;
+}
+
+function createHistory() {
+    const legIDs = Object.keys(HISTORY);
+    if (legIDs.length == 0) return;
+    legIDs.sort((a, b) => Temporal.PlainDateTime.compare(arrWhenRealFromId(a), arrWhenRealFromId(b)));
+    legIDs.forEach((legID) => addLegGroupToHistory([legID]));
+}
+
+function createLegHistory(id, previewElement) {
+    if (!HISTORY[id]) return;
+    const legDepRowEl = newDiv("leg-dep-row", "leg-row");
+    const legDepTimeEl = newDiv("leg-time");
+    const legDepPointEl = newDiv("leg-point");
+    if (HISTORY[id].depIsInterchange) {
+        legDepRowEl.classList.add("leg-change-row");
+        legDepTimeEl.classList.add("leg-change-time");
+        legDepPointEl.classList.add("change");
+    }
+
+    const legTypeRowEl = newDiv("leg-type-row", "leg-row");
+    const legTypeTimeEl = legDepTimeEl.cloneNode();
+    const legTypeEl = newDiv("leg-type");
+    const legDurationEl = newDiv("leg-duration");
+
+    const legArrRowEl = newDiv("leg-arr-row", "leg-row");
+    const legArrTimeEl = legDepTimeEl.cloneNode();
+    const legArrPointEl = legDepPointEl.cloneNode();
+    if (HISTORY[id].arrIsInterchange) {
+        legArrRowEl.classList.add("leg-change-row");
+        legArrTimeEl.classList.add("leg-change-time");
+        legArrPointEl.classList.add("change");
+    }
+
+    const menuButtonEl = newLegEditButton(id)
+    // const menuButtonEl = newLegEditButton(id)
+
+    previewElement.append(legDepRowEl, legTypeRowEl, legArrRowEl);
+
+    legDepRowEl.append(legDepTimeEl, legDepPointEl, menuButtonEl);
+    legArrRowEl.append(legArrTimeEl, legArrPointEl);
+    let depTime = temporalFromText(HISTORY[id].depWhenReal).round({smallestUnit: "minute", roundingMode: "floor"});
+    let arrTime = temporalFromText(HISTORY[id].arrWhenReal).round({smallestUnit: "minute", roundingMode: "floor"});
+    legDepTimeEl.append(depTime.toPlainTime().toString({smallestUnit: "minute"}));
+    legArrTimeEl.append(arrTime.toPlainTime().toString({smallestUnit: "minute"}));
+    legDepPointEl.append(HISTORY[id].depPoint);
+    legArrPointEl.append(HISTORY[id].arrPoint);
+    // legDepRowEl.appendChild(menuButtonEls[0])
+
+    legTypeRowEl.append(legTypeTimeEl, legTypeEl, legDurationEl);
+    legTypeEl.append(HISTORY[id].transitType);
+    let durationString = arrTime.since(depTime).toLocaleString({style: "narrow"});
+    legDurationEl.append(durationString);
+}
+
+function addLegGroupToHistory(ids) {
+    // ids.sort((a, b) => arrWhenRealFromId(a) - arrWhenRealFromId(b));
+    const historyHeaderContEl = el('history-header-cont');
+    const legGroupContEl = newDiv("container", "leg-container");
+    legGroupContEl.style.display = 'flex';
+
+    const legPreviewEl = newDiv("leg-preview");
+    const legHeadRowEl = newDiv("leg-head-row", "leg-row");
+    const legDateEl = newDiv("leg-date");
+
+    legPreviewEl.append(legHeadRowEl);
+
+    ids.forEach((id, i) => {
+        createLegHistory(id, legPreviewEl);
+        if (i < ids.length - 1) {
+            const hrEl = document.createElement("hr");
+            legPreviewEl.append(hrEl);
+        }
+    })
+
+    legGroupContEl.append(legPreviewEl);
+    legHeadRowEl.append(legDateEl);
+    legDateEl.append(temporalFromText(HISTORY[ids[0]].depWhenReal).toPlainDate().toString());
+    historyHeaderContEl.after(legGroupContEl);
+}
+
+function temporalFromText(text) {
+    return Temporal.PlainDateTime.from(text);
+}
+
+function arrWhenRealFromId(id) {
+    return temporalFromText(HISTORY[id].arrWhenReal);
 }
 
 function addNewLeg(obj) {
