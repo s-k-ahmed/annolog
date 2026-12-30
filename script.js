@@ -212,8 +212,8 @@ button('leg-submit-button', () => {
 function setUpDepForm(edit=false, id=null) {
     if (edit) {
         el('dep-point').value = HISTORY[id].depPoint;
-        el('dep-when-plan').value = temporalFromHistory(HISTORY[id].depWhenPlan);
-        el('dep-when-real').value = temporalFromHistory(HISTORY[id].depWhenReal);
+        el('dep-when-plan').value = temporalFromHistory(HISTORY[id].depWhenPlan).toPlainDateTime();
+        el('dep-when-real').value = temporalFromHistory(HISTORY[id].depWhenReal).toPlainDateTime();
         el('dep-change').checked = HISTORY[id].depIsInterchange;
         el('dep-next').setAttribute("edit", id);
     } else {
@@ -228,8 +228,8 @@ function setUpDepForm(edit=false, id=null) {
 function setUpArrForm(edit=false, id=null) {
     if (edit) {
         el('arr-point').value = HISTORY[id].arrPoint;
-        el('arr-when-plan').value = temporalFromHistory(HISTORY[id].arrWhenPlan);
-        el('arr-when-real').value = temporalFromHistory(HISTORY[id].arrWhenReal);
+        el('arr-when-plan').value = temporalFromHistory(HISTORY[id].arrWhenPlan).toPlainDateTime();
+        el('arr-when-real').value = temporalFromHistory(HISTORY[id].arrWhenReal).toPlainDateTime();
         el('arr-change').checked = HISTORY[id].arrIsInterchange;
         el('arr-next').setAttribute("edit", id);
     } else {
