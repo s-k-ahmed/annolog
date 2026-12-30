@@ -262,6 +262,9 @@ function setUpDetailsForm(edit=false, id=null) {
     }
     if (edit) {
         el('reason-option').value = HISTORY[id].reason;
+        let reasonButtonEl = document.querySelector(`button[value="${HISTORY[id].reason}"]`);
+        reasonButtonEl = (reasonButtonEl == null) ? document.querySelector('button[value="Other"]') : reasonButtonEl;
+        reasonButtonEl.setAttribute("selected", "selected");
         el('cancelled').checked = HISTORY[id].isCancelled;
         el('hopper').checked = HISTORY[id].isHopper;
         el('line').value = HISTORY[id].line;
@@ -388,7 +391,25 @@ function createHistory() {
         saveHistory();
     });
     legIDs.sort((a, b) => Temporal.ZonedDateTime.compare(arrWhenRealFromId(a), arrWhenRealFromId(b)));
-    legIDs.forEach((legID) => addLegGroupToHistory([legID]));
+    let legGroups = [];
+    let currentLegGroup = [];
+    legIDs.forEach((legID, legIndex) => {
+        let dChange = HISTORY[legID].depIsInterchange;
+        let aChange = HISTORY[legID].arrIsInterchange;
+
+        if (!dChange) {
+            if (currentLegGroup.length > 0) legGroups.push(currentLegGroup);
+            currentLegGroup = [];
+        }
+        currentLegGroup.push(legID);
+        if (!aChange) {
+            legGroups.push(currentLegGroup);
+            currentLegGroup = [];
+        }
+    });
+    if (currentLegGroup.length > 0) legGroups.push(currentLegGroup);
+    legGroups.forEach((group) => addLegGroupToHistory(group));
+    // legIDs.forEach((legID) => addLegGroupToHistory([legID]));
 }
 
 function createLegHistory(id, previewElement) {
@@ -396,20 +417,25 @@ function createLegHistory(id, previewElement) {
     const legDepRowEl = newDiv("leg-dep-row", "leg-row");
     const legDepTimeEl = newDiv("leg-time");
     const legDepPointEl = newDiv("leg-point");
-    if (HISTORY[id].depIsInterchange) {
-        legDepRowEl.classList.add("leg-change-row");
-        legDepTimeEl.classList.add("leg-change-time");
-        legDepPointEl.classList.add("change");
-    }
 
     const legTypeRowEl = newDiv("leg-type-row", "leg-row");
     const legTypeTimeEl = legDepTimeEl.cloneNode();
     const legTypeEl = newDiv("leg-type");
     const legDurationEl = newDiv("leg-duration");
 
+    const legDetailsRowEl = newDiv("leg-row", "leg-details-row");
+    const legDetailsTimeEl = legDepTimeEl.cloneNode();
+    const legDetailsEl = newDiv("leg-details");
+
     const legArrRowEl = newDiv("leg-arr-row", "leg-row");
     const legArrTimeEl = legDepTimeEl.cloneNode();
     const legArrPointEl = legDepPointEl.cloneNode();
+
+    if (HISTORY[id].depIsInterchange) {
+        legDepRowEl.classList.add("leg-change-row");
+        legDepTimeEl.classList.add("leg-change-time");
+        legDepPointEl.classList.add("change");
+    }
     if (HISTORY[id].arrIsInterchange) {
         legArrRowEl.classList.add("leg-change-row");
         legArrTimeEl.classList.add("leg-change-time");
@@ -419,7 +445,7 @@ function createLegHistory(id, previewElement) {
     const menuButtonEl = newLegEditButton(id)
     // const menuButtonEl = newLegEditButton(id)
 
-    previewElement.append(legDepRowEl, legTypeRowEl, legArrRowEl);
+    previewElement.append(legDepRowEl, legTypeRowEl, legDetailsRowEl, legArrRowEl);
 
     legDepRowEl.append(legDepTimeEl, legDepPointEl, menuButtonEl);
     legArrRowEl.append(legArrTimeEl, legArrPointEl);
@@ -431,10 +457,23 @@ function createLegHistory(id, previewElement) {
     legArrPointEl.append(HISTORY[id].arrPoint);
     // legDepRowEl.appendChild(menuButtonEls[0])
 
-    legTypeRowEl.append(legTypeTimeEl, legTypeEl, legDurationEl);
+    legTypeRowEl.append(legTypeTimeEl, legTypeEl, legDurationEl, legDetailsEl);
     legTypeEl.append(HISTORY[id].transitType);
     let durationString = arrTime.since(depTime).toLocaleString({style: "narrow"});
     legDurationEl.append(durationString);
+
+    // legDetailsRowEl.append(legDetailsTimeEl, legDetailsEl);
+    let details = [];
+    ["reason", "line", "tubeline", "trainNumber", "emissions"].forEach(x => HISTORY[id][x] != "" ? details.push(HISTORY[id][x]) : null);
+    ["isCancelled", "isHopper"].forEach((x, i) => HISTORY[id][x] == true ? details.push(["Cancelled", "Hopper"][i]) : null);
+    if (details.length > 0) {
+        legDetailsEl.append("(");
+        details.forEach((x, i) => {
+            legDetailsEl.append(x);
+            if (i < details.length - 1) legDetailsEl.append(" · ");
+        });
+        legDetailsEl.append(")");
+    }
 }
 
 function nowTZ() {

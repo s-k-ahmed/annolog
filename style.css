@@ -217,7 +217,7 @@ input {
     text-overflow: ellipsis;
 }
 
-.leg-type, .leg-duration {
+.leg-type, .leg-duration, .leg-details {
     margin-right: 10px;
     font-size: small;
     font-style: italic;
