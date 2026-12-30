@@ -263,7 +263,7 @@ function setUpDetailsForm(edit=false, id=null) {
     if (edit) {
         el('reason-option').value = HISTORY[id].reason;
         let reasonButtonEl = document.querySelector(`button[value="${HISTORY[id].reason}"]`);
-        reasonButtonEl = (reasonButtonEl == null) ? document.querySelector('button[value="Other"]') : reasonButtonEl;
+        reasonButtonEl = (reasonButtonEl == null) ? el('other-reason-button') : reasonButtonEl;
         reasonButtonEl.setAttribute("selected", "selected");
         el('cancelled').checked = HISTORY[id].isCancelled;
         el('hopper').checked = HISTORY[id].isHopper;
