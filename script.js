@@ -65,7 +65,6 @@ const newLegFormEl = document.getElementsByTagName("form")[0];
 // const dateofArrivalEl = document.getElementById("doa");
 
 const legContainerEls = document.querySelectorAll('.leg-container');
-
 function el(id) {
     return document.getElementById(id);
 }
@@ -102,7 +101,7 @@ function button(id, fun) {
 // }
 
 button('header-home-button', goHome);
-button('h1-title', goHome)
+button('h1-title', goHome);
 
 function goHome() {
     hideContainers();
@@ -115,16 +114,20 @@ button('home-new-button', () => {
     displayCont('transit-options-cont');
 });
 
-button('home-history-button', () => {
+button('home-history-button', goToHistory);
+
+function goToHistory() {
     hideContainers();
     createHistory();
     displayCont('history-header-cont');
     [...legContainerEls].forEach(x => x.style.display = 'flex');
-});
+}
 
 [...els('.transit-option-button')].forEach((x) => {
     x.addEventListener("click", () => {
-        setUpDepForm();
+        let id = el('transit-option').getAttribute("edit");
+        let edit = (id != null);
+        setUpDepForm(edit=edit, id=id);
         hideContainers();
         displayCont('dep-input-cont');
         let text = x.textContent;
@@ -167,8 +170,10 @@ function unselectReasonOptions() {
         PAGES.addLegSeq.forEach((page, i) => {
             if (page.contains(x)) num = i;
         })
-        if (num == 1) setUpArrForm();
-        if (num == 2) setUpDetailsForm();
+        let id = x.getAttribute("edit");
+        let edit = (id != null);
+        if (num == 1) setUpArrForm(edit=edit, id=id);
+        if (num == 2) setUpDetailsForm(edit=edit, id=id);
         hideContainers();
         displayCont(PAGES.addLegSeq[num+1].id);
     })
@@ -200,20 +205,41 @@ button('other-reason-button', () => {
     })
 })
 
-button('leg-submit-button', formHandler);
+button('leg-submit-button', () => {
+    let id = el('leg-submit-button').getAttribute("edit");
+    formHandler(id=id);
+});
 
-function setUpDepForm() {
-    let now = Temporal.Now.plainDateTimeISO().round({smallestUnit: "minute", roundingMode: "floor"});
-    el('dep-when-plan').value = now;
-    el('dep-when-real').value = now;
+function setUpDepForm(edit=false, id=null) {
+    if (edit) {
+        el('dep-point').value = HISTORY[id].depPoint;
+        el('dep-when-plan').value = temporalFromText(HISTORY[id].depWhenPlan);
+        el('dep-when-real').value = temporalFromText(HISTORY[id].depWhenReal);
+        el('dep-change').checked = HISTORY[id].depIsInterchange;
+        el('dep-next').setAttribute("edit", id);
+    } else {
+        let now = Temporal.Now.plainDateTimeISO().round({smallestUnit: "minute", roundingMode: "floor"});
+        el('dep-when-plan').value = now;
+        el('dep-when-real').value = now;
+        el('dep-next').removeAttribute("edit");
+    }
 }
 
-function setUpArrForm() {
-    el('arr-when-plan').value = el('dep-when-plan').value;
-    el('arr-when-real').value = el('dep-when-real').value;
+function setUpArrForm(edit=false, id=null) {
+    if (edit) {
+        el('arr-point').value = HISTORY[id].arrPoint;
+        el('arr-when-plan').value = temporalFromText(HISTORY[id].arrWhenPlan);
+        el('arr-when-real').value = temporalFromText(HISTORY[id].arrWhenReal);
+        el('arr-change').checked = HISTORY[id].arrIsInterchange;
+        el('arr-next').setAttribute("edit", id);
+    } else {
+        el('arr-when-plan').value = el('dep-when-plan').value;
+        el('arr-when-real').value = el('dep-when-real').value;
+        el('arr-next').removeAttribute("edit");
+    }
 }
 
-function setUpDetailsForm() {
+function setUpDetailsForm(edit=false, id=null) {
     switch(el('transit-option').value) {
         case "HR":
             displayCont('trainnumber-cont');
@@ -234,10 +260,22 @@ function setUpDetailsForm() {
             displayCont('line-cont');
             break;
     }
+    if (edit) {
+        el('reason-option').value = HISTORY[id].reason;
+        el('cancelled').checked = HISTORY[id].isCancelled;
+        el('hopper').checked = HISTORY[id].isHopper;
+        el('line').value = HISTORY[id].line;
+        el('tubeline').value = HISTORY[id].tubeline;
+        el('trainnumber').value = HISTORY[id].trainNumber;
+        el('emissions').value = HISTORY[id].emissions;
+        el('leg-submit-button').setAttribute("edit", id);
+    } else {
+        el('leg-submit-button').removeAttribute("edit");
+    }
 }
 
 
-function formHandler() {
+function formHandler(id=null) {
     const legObject = {
         transitType: el('transit-option').value,
         depPoint: el('dep-point').value,
@@ -256,9 +294,14 @@ function formHandler() {
         trainNumber: el('trainnumber').value,
         emissions: el('emissions').value,
     }
-    addNewLeg(legObject);
+    id = (id == null) ? generateNewID() : id;
+    addNewLeg(id, legObject);
     goHome();
     // window.location.reload();
+}
+
+function generateNewID() {
+    return crypto.randomUUID();
 }
 
 function checkDates(date1, date2) {
@@ -287,6 +330,19 @@ function newLegEditButton(id) {
     const editOption = newDiv("dropdown-option");
     const copyOption = newDiv("dropdown-option");
     const removeOption = newDiv("dropdown-option");
+
+    editOption.setAttribute("id", `edit-${id}`);
+    copyOption.setAttribute("id", `copy-${id}`);
+    removeOption.setAttribute("id", `remove-${id}`);
+
+    editOption.addEventListener("click", () => setUpDepEdit(id));
+    copyOption.addEventListener("click", () => {copyLeg(id); goToHistory();});
+    removeOption.addEventListener("click", () => {
+        removeLeg(id);
+        goToHistory();
+    });
+
+    // button(`remove-${id}`, removeLeg(id));
 
     newButton.setAttribute("for", id);
     dropdownMenu.setAttribute("for", id);
@@ -401,22 +457,35 @@ function arrWhenRealFromId(id) {
     return temporalFromText(HISTORY[id].arrWhenReal);
 }
 
-function addNewLeg(obj) {
-    let id = crypto.randomUUID();
+function addNewLeg(id, obj) {
     let timestamp = Temporal.Now.plainDateTimeISO();
     obj.id = id;
     obj.timestamp = timestamp;
-    editLeg(id, obj);
-}
-
-function editLeg(id, obj) {
     HISTORY[id] = obj;
     saveHistory();
 }
 
+function setUpDepEdit(id) {
+    el('transit-option').value = HISTORY[id].transitType;
+    el('transit-option').setAttribute("edit", id);
+    setUpDepForm(edit=true, id=id);
+    hideContainers();
+    displayCont('dep-input-cont');
+}
+
+// function editLeg(id, obj) {
+//     HISTORY[id] = obj;
+//     saveHistory();
+// }
+
 function removeLeg(id) {
     delete HISTORY[id];
     saveHistory();
+}
+
+function copyLeg(id) {
+    let newId = generateNewID();
+    addNewLeg(newId, HISTORY[id]);
 }
 
 function saveHistory() {
