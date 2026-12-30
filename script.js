@@ -376,6 +376,13 @@ function newLegEditButton(id) {
 function createHistory() {
     const legIDs = Object.keys(HISTORY);
     if (legIDs.length == 0) return;
+    legIDs.forEach((legID) => {
+        let leg = HISTORY[legID];
+        let isZoned = /.*\]/.test(leg.arrWhenReal);
+        if (!isZoned) {
+            [leg.depWhenPlan, leg.depWhenReal, leg.arrWhenPlan, leg.arrWhenReal].forEach(x => addTimeZone(x));
+        };
+    });
     legIDs.sort((a, b) => Temporal.ZonedDateTime.compare(arrWhenRealFromId(a), arrWhenRealFromId(b)));
     legIDs.forEach((legID) => addLegGroupToHistory([legID]));
 }
