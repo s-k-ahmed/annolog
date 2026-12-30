@@ -50,6 +50,16 @@ hr {
     display: none;
 }
 
+.heading-container {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+p.note {
+    font-size: small;
+    margin: 3px;
+}
+
 .heading-container > h2 {
     margin: 0px;
     display: flex;

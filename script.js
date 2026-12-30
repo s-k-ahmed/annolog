@@ -50,8 +50,6 @@
 
 // TO-DO: if last leg ends in an interchange, autofill the dep-point (and have a note on the home page to the tune of "You're currently interchanging at X")
 
-// TO-DO: add default time options (dep time = now, arr time = dep time, actual times = scheduled times)
-
 const STORAGE_KEY = "history";
 const HISTORY = localStorage.getItem(STORAGE_KEY) ? JSON.parse(localStorage.getItem(STORAGE_KEY)) : {};
 
@@ -111,6 +109,7 @@ function goHome() {
 
 button('home-new-button', () => {
     hideContainers();
+    el('transit-option').removeAttribute("edit");
     displayCont('transit-options-cont');
 });
 
@@ -200,8 +199,8 @@ button('other-reason-button', () => {
     x.addEventListener("click", () => {
         let value = parseInt(x.getAttribute('value'));
         let forEl = el(x.getAttribute('for'));
-        let forWhen = Temporal.PlainDateTime.from(forEl.value)
-        forEl.value = forWhen.add({minutes: value});
+        let forWhen = addTimeZone(forEl.value);
+        forEl.value = forWhen.add({minutes: value}).toPlainDateTime();
     })
 })
 
@@ -213,11 +212,12 @@ button('leg-submit-button', () => {
 function setUpDepForm(edit=false, id=null) {
     if (edit) {
         el('dep-point').value = HISTORY[id].depPoint;
-        el('dep-when-plan').value = temporalFromText(HISTORY[id].depWhenPlan);
-        el('dep-when-real').value = temporalFromText(HISTORY[id].depWhenReal);
+        el('dep-when-plan').value = temporalFromHistory(HISTORY[id].depWhenPlan);
+        el('dep-when-real').value = temporalFromHistory(HISTORY[id].depWhenReal);
         el('dep-change').checked = HISTORY[id].depIsInterchange;
         el('dep-next').setAttribute("edit", id);
     } else {
+        // TO-DO: does this need to be zoned?
         let now = Temporal.Now.plainDateTimeISO().round({smallestUnit: "minute", roundingMode: "floor"});
         el('dep-when-plan').value = now;
         el('dep-when-real').value = now;
@@ -228,8 +228,8 @@ function setUpDepForm(edit=false, id=null) {
 function setUpArrForm(edit=false, id=null) {
     if (edit) {
         el('arr-point').value = HISTORY[id].arrPoint;
-        el('arr-when-plan').value = temporalFromText(HISTORY[id].arrWhenPlan);
-        el('arr-when-real').value = temporalFromText(HISTORY[id].arrWhenReal);
+        el('arr-when-plan').value = temporalFromHistory(HISTORY[id].arrWhenPlan);
+        el('arr-when-real').value = temporalFromHistory(HISTORY[id].arrWhenReal);
         el('arr-change').checked = HISTORY[id].arrIsInterchange;
         el('arr-next').setAttribute("edit", id);
     } else {
@@ -274,17 +274,20 @@ function setUpDetailsForm(edit=false, id=null) {
     }
 }
 
+function addTimeZone(datetimeValue) {
+    return Temporal.PlainDateTime.from(datetimeValue).toZonedDateTime(Temporal.Now.zonedDateTimeISO());
+}
 
 function formHandler(id=null) {
     const legObject = {
         transitType: el('transit-option').value,
         depPoint: el('dep-point').value,
-        depWhenPlan: el('dep-when-plan').value,
-        depWhenReal: el('dep-when-real').value,
+        depWhenPlan: addTimeZone(el('dep-when-plan').value),
+        depWhenReal: addTimeZone(el('dep-when-real').value),
         depIsInterchange: el('dep-change').checked,
         arrPoint: el('arr-point').value,
-        arrWhenPlan: el('arr-when-plan').value,
-        arrWhenReal: el('arr-when-real').value,
+        arrWhenPlan: addTimeZone(el('arr-when-plan').value),
+        arrWhenReal: addTimeZone(el('arr-when-real').value),
         arrIsInterchange: el('arr-change').checked,
         reason: el('reason-option').value,
         isCancelled: el('cancelled').checked,
@@ -373,7 +376,7 @@ function newLegEditButton(id) {
 function createHistory() {
     const legIDs = Object.keys(HISTORY);
     if (legIDs.length == 0) return;
-    legIDs.sort((a, b) => Temporal.PlainDateTime.compare(arrWhenRealFromId(a), arrWhenRealFromId(b)));
+    legIDs.sort((a, b) => Temporal.ZonedDateTime.compare(arrWhenRealFromId(a), arrWhenRealFromId(b)));
     legIDs.forEach((legID) => addLegGroupToHistory([legID]));
 }
 
@@ -409,10 +412,10 @@ function createLegHistory(id, previewElement) {
 
     legDepRowEl.append(legDepTimeEl, legDepPointEl, menuButtonEl);
     legArrRowEl.append(legArrTimeEl, legArrPointEl);
-    let depTime = temporalFromText(HISTORY[id].depWhenReal).round({smallestUnit: "minute", roundingMode: "floor"});
-    let arrTime = temporalFromText(HISTORY[id].arrWhenReal).round({smallestUnit: "minute", roundingMode: "floor"});
-    legDepTimeEl.append(depTime.toPlainTime().toString({smallestUnit: "minute"}));
-    legArrTimeEl.append(arrTime.toPlainTime().toString({smallestUnit: "minute"}));
+    let depTime = temporalFromHistory(HISTORY[id].depWhenReal).round({smallestUnit: "minute", roundingMode: "floor"});
+    let arrTime = temporalFromHistory(HISTORY[id].arrWhenReal).round({smallestUnit: "minute", roundingMode: "floor"});
+    legDepTimeEl.append(depTime.withTimeZone(nowTZ()).toPlainTime().toString({smallestUnit: "minute"}));
+    legArrTimeEl.append(arrTime.withTimeZone(nowTZ()).toPlainTime().toString({smallestUnit: "minute"}));
     legDepPointEl.append(HISTORY[id].depPoint);
     legArrPointEl.append(HISTORY[id].arrPoint);
     // legDepRowEl.appendChild(menuButtonEls[0])
@@ -421,6 +424,10 @@ function createLegHistory(id, previewElement) {
     legTypeEl.append(HISTORY[id].transitType);
     let durationString = arrTime.since(depTime).toLocaleString({style: "narrow"});
     legDurationEl.append(durationString);
+}
+
+function nowTZ() {
+    return Temporal.Now.zonedDateTimeISO().timeZoneId;
 }
 
 function addLegGroupToHistory(ids) {
@@ -445,20 +452,20 @@ function addLegGroupToHistory(ids) {
 
     legGroupContEl.append(legPreviewEl);
     legHeadRowEl.append(legDateEl);
-    legDateEl.append(temporalFromText(HISTORY[ids[0]].depWhenReal).toPlainDate().toString());
+    legDateEl.append(temporalFromHistory(HISTORY[ids[0]].depWhenReal).withTimeZone(nowTZ()).toPlainDate().toString());
     historyHeaderContEl.after(legGroupContEl);
 }
 
-function temporalFromText(text) {
-    return Temporal.PlainDateTime.from(text);
+function temporalFromHistory(text) {
+    return Temporal.ZonedDateTime.from(text);
 }
 
 function arrWhenRealFromId(id) {
-    return temporalFromText(HISTORY[id].arrWhenReal);
+    return temporalFromHistory(HISTORY[id].arrWhenReal);
 }
 
 function addNewLeg(id, obj) {
-    let timestamp = Temporal.Now.plainDateTimeISO();
+    let timestamp = Temporal.Now.zonedDateTimeISO();
     obj.id = id;
     obj.timestamp = timestamp;
     HISTORY[id] = obj;
