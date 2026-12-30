@@ -382,6 +382,7 @@ function createHistory() {
         if (!isZoned) {
             [leg.depWhenPlan, leg.depWhenReal, leg.arrWhenPlan, leg.arrWhenReal].forEach(x => addTimeZone(x));
         };
+        saveHistory();
     });
     legIDs.sort((a, b) => Temporal.ZonedDateTime.compare(arrWhenRealFromId(a), arrWhenRealFromId(b)));
     legIDs.forEach((legID) => addLegGroupToHistory([legID]));
