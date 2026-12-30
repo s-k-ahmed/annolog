@@ -380,7 +380,10 @@ function createHistory() {
         let leg = HISTORY[legID];
         let isZoned = /.*\]/.test(leg.arrWhenReal);
         if (!isZoned) {
-            [leg.depWhenPlan, leg.depWhenReal, leg.arrWhenPlan, leg.arrWhenReal].forEach(x => addTimeZone(x));
+            leg.depWhenPlan = addTimeZone(leg.depWhenPlan);
+            leg.depWhenReal = addTimeZone(leg.depWhenReal);
+            leg.arrWhenPlan = addTimeZone(leg.arrWhenPlan);
+            leg.arrWhenReal = addTimeZone(leg.arrWhenReal);
         };
         saveHistory();
     });
