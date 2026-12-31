@@ -246,6 +246,7 @@ function setUpDetailsForm(edit=false, id=null) {
             displayCont('line-cont');
             break;
         case "LR":
+            displayCont('city-cont');
             displayCont('tubeline-cont');
             displayCont('line-cont');
             break;
@@ -253,10 +254,12 @@ function setUpDetailsForm(edit=false, id=null) {
             displayCont('emissions-cont');
             break;
         case "Bus":
+            displayCont('city-cont');
             displayCont('hopper-cont');
             displayCont('line-cont');
             break;
         case "Tram":            
+            displayCont('city-cont');
             displayCont('line-cont');
             break;
     }
