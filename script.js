@@ -266,6 +266,7 @@ function setUpDetailsForm(edit=false, id=null) {
         reasonButtonEl = (reasonButtonEl == null) ? el('other-reason-button') : reasonButtonEl;
         reasonButtonEl.setAttribute("selected", "selected");
         el('cancelled').checked = HISTORY[id].isCancelled;
+        el('city').value = (HISTORY[id].city == undefined) ? "" : HISTORY[id].city;
         el('hopper').checked = HISTORY[id].isHopper;
         el('line').value = HISTORY[id].line;
         el('tubeline').value = HISTORY[id].tubeline;
@@ -293,6 +294,7 @@ function formHandler(id=null) {
         arrWhenReal: addTimeZone(el('arr-when-real').value),
         arrIsInterchange: el('arr-change').checked,
         reason: el('reason-option').value,
+        city: el('city').value,
         isCancelled: el('cancelled').checked,
         isHopper: el('hopper').checked,
         line: el('line').value,
@@ -393,7 +395,7 @@ function createHistory() {
     legIDs.sort((a, b) => Temporal.ZonedDateTime.compare(arrWhenRealFromId(a), arrWhenRealFromId(b)));
     let legGroups = [];
     let currentLegGroup = [];
-    legIDs.forEach((legID, legIndex) => {
+    legIDs.forEach((legID) => {
         let dChange = HISTORY[legID].depIsInterchange;
         let aChange = HISTORY[legID].arrIsInterchange;
 
@@ -464,8 +466,8 @@ function createLegHistory(id, previewElement) {
 
     // legDetailsRowEl.append(legDetailsTimeEl, legDetailsEl);
     let details = [];
-    ["reason", "line", "tubeline", "trainNumber", "emissions"].forEach(x => HISTORY[id][x] != "" ? details.push(HISTORY[id][x]) : null);
     ["isCancelled", "isHopper"].forEach((x, i) => HISTORY[id][x] == true ? details.push(["Cancelled", "Hopper"][i]) : null);
+    ["line", "tubeline", "city", "trainNumber", "emissions", "reason"].forEach(x => HISTORY[id][x] != "" && HISTORY[id][x] != undefined ? details.push(HISTORY[id][x]) : null);
     if (details.length > 0) {
         legDetailsEl.append("(");
         details.forEach((x, i) => {
@@ -481,7 +483,6 @@ function nowTZ() {
 }
 
 function addLegGroupToHistory(ids) {
-    // ids.sort((a, b) => arrWhenRealFromId(a) - arrWhenRealFromId(b));
     const historyHeaderContEl = el('history-header-cont');
     const legGroupContEl = newDiv("container", "leg-container");
     legGroupContEl.style.display = 'flex';

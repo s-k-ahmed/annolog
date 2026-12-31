@@ -281,7 +281,7 @@ input {
 }
 
 .change, .leg-change-time {
-    color: var(--accent-theme-colour-1);
+    color: var(--accent-hover-2);
     font-weight: lighter;
 }
 
