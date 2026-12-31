@@ -240,6 +240,7 @@ function setUpArrForm(edit=false, id=null) {
 }
 
 function setUpDetailsForm(edit=false, id=null) {
+    [...els('.details-subcont')].forEach((x) => x.style.display = "none");
     switch(el('transit-option').value) {
         case "HR":
             displayCont('trainnumber-cont');
